@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智慧輔具報價試算器</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: #f4f7fb;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a, #0f766e);
+      color: white;
+      padding: 32px;
+      border-radius: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      letter-spacing: 1px;
+    }
+
+    .hero p {
+      margin: 0;
+      opacity: 0.9;
+      font-size: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 14px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      background: #fff;
+      transition: 0.2s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .result-card {
+      position: sticky;
+      top: 20px;
+      background: #0f172a;
+      color: white;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.25);
+    }
+
+    .result-card h2 {
+      margin: 0 0 18px;
+      color: white;
+      font-size: 22px;
+    }
+
+    .result-item {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .result-item span:first-child {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+
+    .result-item strong {
+      font-size: 20px;
+      white-space: nowrap;
+    }
+
+    .highlight {
+      margin-top: 18px;
+      background: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .highlight small {
+      display: block;
+      color: #99f6e4;
+      margin-bottom: 6px;
+    }
+
+    .highlight .big {
+      font-size: 30px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: #0f766e;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #115e59;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .note {
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.7;
+      margin-top: 12px;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 16px;
+      line-height: 1.8;
+      font-size: 14px;
+      color: #334155;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .result-card {
+        position: static;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 26px;
+      }
+      .container {
+        padding: 20px 14px 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <h1>智慧輔具報價試算器</h1>
+      <p>輸入床數、設備數量與補助金額，自動估算總成本、政府補助、自付額與後續月費。</p>
+    </section>
+
+    <div class="grid">
+      <main>
+        <section class="card">
+          <h2>① 客戶基本資料</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label>機構名稱</label>
+              <input id="clientName" type="text" value="康庭老人長期照顧中心" />
+            </div>
+            <div class="field">
+              <label>總床數</label>
+              <input id="totalBeds" type="number" value="43" min="0" />
+            </div>
+            <div class="field">
+              <label>年度方案</label>
+              <select id="yearPlan">
+                <option value="115-116">115～116年度</option>
+                <option value="115">115年度</option>
+                <option value="116">116年度</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>備註</label>
+              <input id="noteText" type="text" value="住宿型機構智慧輔具建置試算" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>② 設備數量與單價</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label>智慧床改裝數量</label>
+              <input id="retrofitBedQty" type="number" value="25" min="0" />
+            </div>
+            <div class="field">
+              <label>智慧床改裝單價</label>
+              <input id="retrofitBedPrice" type="number" value="12000" min="0" />
+            </div>
+            <div class="field">
+              <label>新購智慧床數量</label>
+              <input id="newBedQty" type="number" value="10" min="0" />
+            </div>
+            <div class="field">
+              <label>新購智慧床單價</label>
+              <input id="newBedPrice" type="number" value="60000" min="0" />
+            </div>
+            <div class="field">
+              <label>智能護理車數量</label>
+              <input id="cartQty" type="number" value="2" min="0" />
+            </div>
+            <div class="field">
+              <label>智能護理車單價</label>
+              <input id="cartPrice" type="number" value="80000" min="0" />
+            </div>
+            <div class="field">
+              <label>毫米波雷達數量</label>
+              <input id="radarQty" type="number" value="0" min="0" />
+            </div>
+            <div class="field">
+              <label>毫米波雷達建置單價</label>
+              <input id="radarPrice" type="number" value="0" min="0" />
+            </div>
+            <div class="field">
+              <label>系統建置 / 主機架設費</label>
+              <input id="systemFee" type="number" value="0" min="0" />
+            </div>
+            <div class="field">
+              <label>WiFi / 二次施工費</label>
+              <input id="installFee" type="number" value="0" min="0" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>③ 政府補助金額</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label>3.1 照顧資訊系統補助</label>
+              <input id="subsidy31" type="number" value="600000" min="0" />
+            </div>
+            <div class="field">
+              <label>4.1 行動感知補助</label>
+              <input id="subsidy41" type="number" value="360000" min="0" />
+            </div>
+            <div class="field">
+              <label>4.2 移動支援補助</label>
+              <input id="subsidy42" type="number" value="160000" min="0" />
+            </div>
+            <div class="field">
+              <label>4.3 照護支援補助</label>
+              <input id="subsidy43" type="number" value="100000" min="0" />
+            </div>
+          </div>
+          <p class="note">補助金額建議保留手動輸入，因為每家機構床數、年度與申請條件不同。</p>
+        </section>
+
+        <section class="card">
+          <h2>④ 補助期滿後月費</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label>智慧床月費 / 床</label>
+              <input id="bedMonthlyFee" type="number" value="100" min="0" />
+            </div>
+            <div class="field">
+              <label>護理車月費 / 台</label>
+              <input id="cartMonthlyFee" type="number" value="100" min="0" />
+            </div>
+            <div class="field">
+              <label>雷達月費 / 台</label>
+              <input id="radarMonthlyFee" type="number" value="500" min="0" />
+            </div>
+            <div class="field">
+              <label>試算月數</label>
+              <input id="monthlyPeriod" type="number" value="24" min="0" />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <aside class="result-card">
+        <h2>試算結果</h2>
+        <div class="result-item">
+          <span>一次性建置成本</span>
+          <strong id="capexResult">$0</strong>
+        </div>
+        <div class="result-item">
+          <span>政府補助總額</span>
+          <strong id="subsidyResult">$0</strong>
+        </div>
+        <div class="highlight">
+          <small>客戶預估自付額</small>
+          <div class="big" id="selfPayResult">$0</div>
+        </div>
+        <div class="result-item">
+          <span>補助覆蓋率</span>
+          <strong id="coverageResult">0%</strong>
+        </div>
+        <div class="result-item">
+          <span>期滿後月費</span>
+          <strong id="monthlyResult">$0</strong>
+        </div>
+        <div class="result-item">
+          <span>試算期間維運費</span>
+          <strong id="periodMonthlyResult">$0</strong>
+        </div>
+        <div class="button-row">
+          <button class="btn-primary" onclick="window.print()">列印 / 存成 PDF</button>
+          <button class="btn-secondary" onclick="resetKangting()">帶入43床範例</button>
+        </div>
+        <div class="summary-box" id="summaryText"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const ids = [
+      "clientName", "totalBeds", "yearPlan", "noteText",
+      "retrofitBedQty", "retrofitBedPrice", "newBedQty", "newBedPrice",
+      "cartQty", "cartPrice", "radarQty", "radarPrice", "systemFee", "installFee",
+      "subsidy31", "subsidy41", "subsidy42", "subsidy43",
+      "bedMonthlyFee", "cartMonthlyFee", "radarMonthlyFee", "monthlyPeriod"
+    ];
+
+    function money(value) {
+      return new Intl.NumberFormat("zh-TW", {
+        style: "currency",
+        currency: "TWD",
+        maximumFractionDigits: 0
+      }).format(value || 0);
+    }
+
+    function num(id) {
+      return Number(document.getElementById(id).value) || 0;
+    }
+
+    function calculate() {
+      const smartBedQty = num("retrofitBedQty") + num("newBedQty");
+      const capex =
+        num("retrofitBedQty") * num("retrofitBedPrice") +
+        num("newBedQty") * num("newBedPrice") +
+        num("cartQty") * num("cartPrice") +
+        num("radarQty") * num("radarPrice") +
+        num("systemFee") +
+        num("installFee");
+
+      const subsidy =
+        num("subsidy31") +
+        num("subsidy41") +
+        num("subsidy42") +
+        num("subsidy43");
+
+      const selfPay = Math.max(capex - subsidy, 0);
+      const coverage = capex > 0 ? Math.min((subsidy / capex) * 100, 100) : 0;
+
+      const monthly =
+        smartBedQty * num("bedMonthlyFee") +
+        num("cartQty") * num("cartMonthlyFee") +
+        num("radarQty") * num("radarMonthlyFee");
+
+      const periodMonthly = monthly * num("monthlyPeriod");
+
+      document.getElementById("capexResult").textContent = money(capex);
+      document.getElementById("subsidyResult").textContent = money(subsidy);
+      document.getElementById("selfPayResult").textContent = money(selfPay);
+      document.getElementById("coverageResult").textContent = coverage.toFixed(1) + "%";
+      document.getElementById("monthlyResult").textContent = money(monthly);
+      document.getElementById("periodMonthlyResult").textContent = money(periodMonthly);
+
+      const clientName = document.getElementById("clientName").value || "此機構";
+      const totalBeds = num("totalBeds");
+      const note = document.getElementById("noteText").value || "智慧輔具建置試算";
+
+      document.getElementById("summaryText").innerHTML = `
+        <strong>${clientName}</strong><br>
+        總床數：${totalBeds}床<br>
+        智慧床建置：${smartBedQty}床，護理車：${num("cartQty")}台，雷達：${num("radarQty")}台。<br>
+        ${note}<br>
+        預估建置成本為 <strong>${money(capex)}</strong>，補助後客戶自付額約 <strong>${money(selfPay)}</strong>。
+      `;
+    }
+
+    function resetKangting() {
+      document.getElementById("clientName").value = "康庭老人長期照顧中心";
+      document.getElementById("totalBeds").value = 43;
+      document.getElementById("retrofitBedQty").value = 25;
+      document.getElementById("retrofitBedPrice").value = 12000;
+      document.getElementById("newBedQty").value = 10;
+      document.getElementById("newBedPrice").value = 60000;
+      document.getElementById("cartQty").value = 2;
+      document.getElementById("cartPrice").value = 80000;
+      document.getElementById("radarQty").value = 0;
+      document.getElementById("radarPrice").value = 0;
+      document.getElementById("systemFee").value = 0;
+      document.getElementById("installFee").value = 0;
+      document.getElementById("subsidy31").value = 600000;
+      document.getElementById("subsidy41").value = 360000;
+      document.getElementById("subsidy42").value = 160000;
+      document.getElementById("subsidy43").value = 100000;
+      document.getElementById("bedMonthlyFee").value = 100;
+      document.getElementById("cartMonthlyFee").value = 100;
+      document.getElementById("radarMonthlyFee").value = 500;
+      document.getElementById("monthlyPeriod").value = 24;
+      calculate();
+    }
+
+    ids.forEach(id => {
+      document.getElementById(id).addEventListener("input", calculate);
+      document.getElementById(id).addEventListener("change", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
